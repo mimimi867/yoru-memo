@@ -2,7 +2,7 @@
   "name": "明日の仕事メモ",
   "short_name": "仕事メモ",
   "description": "夜に明日の仕事の必要度・緊急度を記録するアプリ",
-  "start_url": "/index.html",
+  "start_url": "/yoru-memo/index.html",
   "display": "standalone",
   "background_color": "#0f0f1a",
   "theme_color": "#7c6af7",
@@ -33,5 +33,6 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "scope": "/yoru-memo/"
 }
