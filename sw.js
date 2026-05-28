@@ -1,9 +1,9 @@
 const CACHE_NAME = 'shigoto-memo-v1';
 const ASSETS = [
-  '/index.html',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png'
+  '/yoru-memo/index.html',
+  '/yoru-memo/manifest.json',
+  '/yoru-memo/icon-192.png',
+  '/yoru-memo/icon-512.png'
 ];
 
 // インストール時にキャッシュ
