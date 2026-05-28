@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>明日の仕事メモ</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="仕事メモ" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#7c6af7" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="icon-152.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f0f1a;
+      --surface: #1a1a2e;
+      --surface2: #16213e;
+      --card: #1e1e35;
+      --accent: #7c6af7;
+      --accent2: #a78bfa;
+      --accent-glow: rgba(124,106,247,0.3);
+      --urgent-glow: rgba(249,115,22,0.3);
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: rgba(124,106,247,0.2);
+      --radius: 16px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { font-family:'Noto Sans JP',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; min-height:100dvh; padding-bottom:120px; overflow-x:hidden; }
+    .stars { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+    .star { position:absolute; background:white; border-radius:50%; animation:twinkle var(--d,3s) ease-in-out infinite var(--delay,0s); }
+    @keyframes twinkle { 0%,100%{opacity:var(--min-op,0.1);transform:scale(1)} 50%{opacity:var(--max-op,0.6);transform:scale(1.3)} }
+    .content-wrapper { position:relative; z-index:1; }
+    .header { background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%); padding:28px 20px 24px; text-align:center; position:relative; border-bottom:1px solid var(--border); overflow:hidden; }
+    .header::before { content:''; position:absolute; top:-60px; left:50%; transform:translateX(-50%); width:300px; height:300px; background:radial-gradient(circle,rgba(124,106,247,0.15) 0%,transparent 70%); pointer-events:none; }
+    .header-moon { font-size:2.2rem; display:block; margin-bottom:6px; animation:float 4s ease-in-out infinite; }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+    .header-title { font-size:1.1rem; font-weight:700; letter-spacing:0.1em; background:linear-gradient(135deg,#a78bfa,#7c6af7,#60a5fa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:10px; }
+    .date-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(124,106,247,0.15); border:1px solid var(--border); border-radius:100px; padding:8px 18px; font-size:0.9rem; font-weight:500; color:var(--accent2); }
+    .main { padding:20px 16px 0; max-width:480px; margin:0 auto; }
+    .section-label { font-size:0.72rem; font-weight:500; letter-spacing:0.15em; color:var(--text-muted); text-transform:uppercase; margin-bottom:12px; padding-left:4px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:18px 16px; margin-bottom:12px; transition:all 0.25s ease; position:relative; overflow:hidden; }
+    .card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--accent),var(--accent2),transparent); opacity:0; transition:opacity 0.3s ease; }
+    .card.active::before { opacity:1; }
+    .card.urgent-active { border-color:rgba(249,115,22,0.4); box-shadow:0 0 20px var(--urgent-glow); }
+    .card-header { display:flex; align-items:center; margin-bottom:14px; }
+    .card-title { display:flex; align-items:center; gap:10px; font-size:1.05rem; font-weight:700; }
+    .card-icon { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+    .icon-finance{background:rgba(99,102,241,0.2)} .icon-sales{background:rgba(59,130,246,0.2)} .icon-hr{background:rgba(16,185,129,0.2)} .icon-create{background:rgba(245,158,11,0.2)} .icon-other{background:rgba(148,163,184,0.2)}
+    .necessity-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+    .necessity-btn { border:none; border-radius:10px; padding:10px 4px; font-family:'Noto Sans JP',sans-serif; font-size:0.78rem; font-weight:500; cursor:pointer; transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1); position:relative; overflow:hidden; letter-spacing:0.02em; }
+    .necessity-btn::after { content:''; position:absolute; inset:0; background:white; opacity:0; transition:opacity 0.15s; }
+    .necessity-btn:active::after { opacity:0.1; }
+    .btn-low { background:rgba(71,85,105,0.4); color:#94a3b8; border:1.5px solid rgba(71,85,105,0.5); }
+    .btn-low.selected { background:rgba(71,85,105,0.8); color:#e2e8f0; border-color:#64748b; box-shadow:0 4px 12px rgba(71,85,105,0.4); transform:scale(1.03); }
+    .btn-mid { background:rgba(139,92,246,0.15); color:#a78bfa; border:1.5px solid rgba(139,92,246,0.3); }
+    .btn-mid.selected { background:rgba(139,92,246,0.35); color:#c4b5fd; border-color:#8b5cf6; box-shadow:0 4px 15px rgba(139,92,246,0.35); transform:scale(1.03); }
+    .btn-high { background:rgba(249,115,22,0.12); color:#fb923c; border:1.5px solid rgba(249,115,22,0.25); }
+    .btn-high.selected { background:rgba(249,115,22,0.3); color:#fdba74; border-color:#f97316; box-shadow:0 4px 15px rgba(249,115,22,0.3); transform:scale(1.03); }
+    .urgent-row { display:flex; align-items:center; gap:10px; cursor:pointer; user-select:none; padding:6px 0; }
+    .urgent-checkbox { width:22px; height:22px; border-radius:6px; border:2px solid rgba(249,115,22,0.4); background:rgba(249,115,22,0.05); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1); }
+    .urgent-checkbox.checked { background:rgba(249,115,22,0.25); border-color:#f97316; box-shadow:0 0 10px var(--urgent-glow); transform:scale(1.1); }
+    .urgent-check-icon { font-size:0.75rem; opacity:0; transform:scale(0); transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1); }
+    .urgent-checkbox.checked .urgent-check-icon { opacity:1; transform:scale(1); }
+    .urgent-label { font-size:0.88rem; font-weight:500; color:var(--text-muted); transition:color 0.2s; }
+    .urgent-row:has(.checked) .urgent-label { color:#fb923c; }
+    .urgent-pill { margin-left:auto; background:rgba(249,115,22,0.2); color:#fb923c; font-size:0.65rem; font-weight:700; padding:2px 8px; border-radius:100px; letter-spacing:0.08em; opacity:0; transform:translateX(8px); transition:all 0.25s ease; }
+    .urgent-row:has(.checked) .urgent-pill { opacity:1; transform:translateX(0); }
+    .toast { position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-80px); background:rgba(30,30,53,0.95); border:1px solid var(--border); border-radius:100px; padding:10px 20px; font-size:0.88rem; font-weight:500; color:var(--accent2); backdrop-filter:blur(20px); white-space:nowrap; transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1); z-index:999; box-shadow:0 8px 30px rgba(0,0,0,0.4); }
+    .toast.show { transform:translateX(-50%) translateY(0); }
+    .save-area { position:fixed; bottom:0; left:0; right:0; padding:16px; background:linear-gradient(to top,var(--bg) 60%,transparent); display:flex; flex-direction:column; align-items:center; z-index:100; }
+    .save-btn { width:100%; max-width:480px; padding:16px; border:none; border-radius:16px; background:linear-gradient(135deg,#7c6af7,#a78bfa); color:white; font-family:'Noto Sans JP',sans-serif; font-size:1rem; font-weight:700; letter-spacing:0.08em; cursor:pointer; box-shadow:0 8px 30px rgba(124,106,247,0.4); transition:all 0.2s cubic-bezier(0.34,1.56,0.64,1); position:relative; overflow:hidden; }
+    .save-btn::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent); }
+    .save-btn:active { transform:scale(0.97); box-shadow:0 4px 15px rgba(124,106,247,0.3); }
+    .history-section { margin:28px 16px 0; max-width:480px; margin-left:auto; margin-right:auto; padding:0 16px; }
+    .history-toggle { display:flex; align-items:center; gap:8px; font-size:0.78rem; font-weight:500; letter-spacing:0.12em; color:var(--text-muted); text-transform:uppercase; cursor:pointer; background:none; border:none; padding:8px 4px; width:100%; font-family:'Noto Sans JP',sans-serif; }
+    .history-toggle .chevron { margin-left:auto; font-size:0.7rem; transition:transform 0.3s ease; }
+    .history-toggle.open .chevron { transform:rotate(180deg); }
+    .history-list { display:none; flex-direction:column; gap:10px; margin-top:10px; }
+    .history-list.open { display:flex; }
+    .history-item { background:rgba(26,26,46,0.6); border:1px solid rgba(124,106,247,0.1); border-radius:12px; padding:14px; }
+    .history-date { font-size:0.75rem; color:var(--accent2); font-weight:600; margin-bottom:8px; }
+    .history-row { display:flex; justify-content:space-between; align-items:center; padding:4px 0; font-size:0.82rem; border-bottom:1px solid rgba(255,255,255,0.04); }
+    .history-row:last-of-type { border-bottom:none; }
+    .h-name { color:var(--text-muted); font-weight:500; }
+    .h-val { font-weight:600; font-size:0.78rem; }
+    .h-val.low{color:#64748b} .h-val.mid{color:#a78bfa} .h-val.high{color:#fb923c}
+    .h-badge-urgent { background:rgba(249,115,22,0.15); color:#fb923c; font-size:0.65rem; padding:1px 6px; border-radius:100px; font-weight:700; }
+    .history-delete-btn { display:block; margin:8px 0 0 auto; background:none; border:1px solid rgba(239,68,68,0.2); border-radius:8px; color:rgba(239,68,68,0.5); font-size:0.7rem; padding:4px 10px; cursor:pointer; font-family:'Noto Sans JP',sans-serif; transition:all 0.2s; }
+    .history-delete-btn:active { background:rgba(239,68,68,0.1); color:#f87171; }
+  </style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="toast" id="toast">✨ 保存しました！</div>
+<div class="content-wrapper">
+  <div class="header">
+    <span class="header-moon">🌙</span>
+    <div class="header-title">明日の仕事メモ</div>
+    <div class="date-badge">📅 <span id="today-date">読み込み中...</span></div>
+  </div>
+  <div class="main">
+    
+
+    <div class="card" id="card-finance">
+      <div class="card-header"><div class="card-title"><div class="card-icon icon-finance">💰</div>財務</div></div>
+      <div class="necessity-row">
+        <button class="necessity-btn btn-low" data-cat="finance" data-val="low" onclick="selectNecessity(this)">あまり</button>
+        <button class="necessity-btn btn-mid" data-cat="finance" data-val="mid" onclick="selectNecessity(this)">必要</button>
+        <button class="necessity-btn btn-high" data-cat="finance" data-val="high" onclick="selectNecessity(this)">とても必要</button>
+      </div>
+      <div class="urgent-row" onclick="toggleUrgent('finance')">
+        <div class="urgent-checkbox" id="urg-finance"><span class="urgent-check-icon">🔥</span></div>
+        <span class="urgent-label">緊急</span>
+        <span class="urgent-pill">URGENT</span>
+      </div>
+    </div>
+
+    <div class="card" id="card-sales">
+      <div class="card-header"><div class="card-title"><div class="card-icon icon-sales">📊</div>営業</div></div>
+      <div class="necessity-row">
+        <button class="necessity-btn btn-low" data-cat="sales" data-val="low" onclick="selectNecessity(this)">あまり</button>
+        <button class="necessity-btn btn-mid" data-cat="sales" data-val="mid" onclick="selectNecessity(this)">必要</button>
+        <button class="necessity-btn btn-high" data-cat="sales" data-val="high" onclick="selectNecessity(this)">とても必要</button>
+      </div>
+      <div class="urgent-row" onclick="toggleUrgent('sales')">
+        <div class="urgent-checkbox" id="urg-sales"><span class="urgent-check-icon">🔥</span></div>
+        <span class="urgent-label">緊急</span>
+        <span class="urgent-pill">URGENT</span>
+      </div>
+    </div>
+
+    <div class="card" id="card-hr">
+      <div class="card-header"><div class="card-title"><div class="card-icon icon-hr">👥</div>人事</div></div>
+      <div class="necessity-row">
+        <button class="necessity-btn btn-low" data-cat="hr" data-val="low" onclick="selectNecessity(this)">あまり</button>
+        <button class="necessity-btn btn-mid" data-cat="hr" data-val="mid" onclick="selectNecessity(this)">必要</button>
+        <button class="necessity-btn btn-high" data-cat="hr" data-val="high" onclick="selectNecessity(this)">とても必要</button>
+      </div>
+      <div class="urgent-row" onclick="toggleUrgent('hr')">
+        <div class="urgent-checkbox" id="urg-hr"><span class="urgent-check-icon">🔥</span></div>
+        <span class="urgent-label">緊急</span>
+        <span class="urgent-pill">URGENT</span>
+      </div>
+    </div>
+
+    <div class="card" id="card-create">
+      <div class="card-header"><div class="card-title"><div class="card-icon icon-create">🎨</div>制作</div></div>
+      <div class="necessity-row">
+        <button class="necessity-btn btn-low" data-cat="create" data-val="low" onclick="selectNecessity(this)">あまり</button>
+        <button class="necessity-btn btn-mid" data-cat="create" data-val="mid" onclick="selectNecessity(this)">必要</button>
+        <button class="necessity-btn btn-high" data-cat="create" data-val="high" onclick="selectNecessity(this)">とても必要</button>
+      </div>
+      <div class="urgent-row" onclick="toggleUrgent('create')">
+        <div class="urgent-checkbox" id="urg-create"><span class="urgent-check-icon">🔥</span></div>
+        <span class="urgent-label">緊急</span>
+        <span class="urgent-pill">URGENT</span>
+      </div>
+    </div>
+
+    <div class="card" id="card-other">
+      <div class="card-header"><div class="card-title"><div class="card-icon icon-other">📌</div>その他</div></div>
+      <div class="necessity-row">
+        <button class="necessity-btn btn-low" data-cat="other" data-val="low" onclick="selectNecessity(this)">あまり</button>
+        <button class="necessity-btn btn-mid" data-cat="other" data-val="mid" onclick="selectNecessity(this)">必要</button>
+        <button class="necessity-btn btn-high" data-cat="other" data-val="high" onclick="selectNecessity(this)">とても必要</button>
+      </div>
+      <div class="urgent-row" onclick="toggleUrgent('other')">
+        <div class="urgent-checkbox" id="urg-other"><span class="urgent-check-icon">🔥</span></div>
+        <span class="urgent-label">緊急</span>
+        <span class="urgent-pill">URGENT</span>
+      </div>
+    </div>
+
+    <div class="history-section">
+      <button class="history-toggle" id="historyToggle" onclick="toggleHistory()">
+        <span>📝</span> 過去の記録 <span class="chevron">▼</span>
+      </button>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="save-area">
+  <button class="save-btn" onclick="saveData()">🌙　今夜のメモを保存する</button>
+</div>
+
+<script>
+const state = {
+  finance:{necessity:null,urgent:false},
+  sales:{necessity:null,urgent:false},
+  hr:{necessity:null,urgent:false},
+  create:{necessity:null,urgent:false},
+  other:{necessity:null,urgent:false}
+};
+const labelMap={low:'あまり',mid:'必要',high:'とても必要'};
+const catNames={finance:'財務',sales:'営業',hr:'人事',create:'制作',other:'その他'};
+
+function formatDate(d){const days=['日','月','火','水','木','金','土'];return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日（'+days[d.getDay()]+'）';}
+function getTodayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+
+document.getElementById('today-date').textContent=formatDate(new Date());
+
+(function createStars(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');s.className='star';
+    const sz=Math.random()*2.5+0.5;
+    s.style.cssText='width:'+sz+'px;height:'+sz+'px;top:'+Math.random()*100+'%;left:'+Math.random()*100+'%;--d:'+(Math.random()*3+2).toFixed(1)+'s;--delay:-'+(Math.random()*5).toFixed(1)+'s;--min-op:'+(Math.random()*0.1+0.05).toFixed(2)+';--max-op:'+(Math.random()*0.4+0.2).toFixed(2)+';';
+    c.appendChild(s);
+  }
+})();
+
+function selectNecessity(btn){
+  const cat=btn.dataset.cat,val=btn.dataset.val;
+  btn.closest('.necessity-row').querySelectorAll('.necessity-btn').forEach(b=>b.classList.remove('selected'));
+  if(state[cat].necessity===val){state[cat].necessity=null;updateCard(cat);return;}
+  btn.classList.add('selected');state[cat].necessity=val;updateCard(cat);
+  if(navigator.vibrate)navigator.vibrate(10);
+}
+
+function toggleUrgent(cat){
+  state[cat].urgent=!state[cat].urgent;
+  document.getElementById('urg-'+cat).classList.toggle('checked',state[cat].urgent);
+  updateCard(cat);
+  if(navigator.vibrate)navigator.vibrate(state[cat].urgent?[10,30,10]:5);
+}
+
+function updateCard(cat){
+  const card=document.getElementById('card-'+cat);
+  card.classList.toggle('active',state[cat].necessity!==null);
+  card.classList.toggle('urgent-active',state[cat].urgent);
+}
+
+function saveData(){
+  const key=getTodayKey();
+  const records=JSON.parse(localStorage.getItem('workMemo')||'[]');
+  const filtered=records.filter(r=>r.date!==key);
+  filtered.unshift({date:key,label:formatDate(new Date()),data:JSON.parse(JSON.stringify(state))});
+  filtered.splice(30);
+  localStorage.setItem('workMemo',JSON.stringify(filtered));
+  showToast('✨ 保存しました！おやすみなさい🌙');
+  renderHistory();
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+function toggleHistory(){
+  document.getElementById('historyToggle').classList.toggle('open');
+  document.getElementById('historyList').classList.toggle('open');
+}
+
+function renderHistory(){
+  const records=JSON.parse(localStorage.getItem('workMemo')||'[]');
+  const list=document.getElementById('historyList');list.innerHTML='';
+  if(!records.length){list.innerHTML='<p style="color:var(--text-muted);font-size:0.82rem;padding:8px 4px;">まだ記録がありません</p>';return;}
+  records.forEach((rec,idx)=>{
+    const item=document.createElement('div');item.className='history-item';
+    let rows='';
+    for(const[cat,val]of Object.entries(rec.data)){
+      const nec=val.necessity?labelMap[val.necessity]:'—';
+      const cls=val.necessity||'';
+      const urgBadge=val.urgent?'<span class="h-badge-urgent">緊急</span>':'';
+      rows+=`<div class="history-row"><span class="h-name">${catNames[cat]}</span><span style="display:flex;align-items:center;gap:6px;">${urgBadge}<span class="h-val ${cls}">${nec}</span></span></div>`;
+    }
+    item.innerHTML=`<div class="history-date">📅 ${rec.label}</div>${rows}<button class="history-delete-btn" onclick="deleteRecord(${idx})">削除</button>`;
+    list.appendChild(item);
+  });
+}
+
+function deleteRecord(idx){
+  const records=JSON.parse(localStorage.getItem('workMemo')||'[]');
+  records.splice(idx,1);localStorage.setItem('workMemo',JSON.stringify(records));
+  renderHistory();showToast('🗑 削除しました');
+}
+
+function loadTodayData(){
+  const key=getTodayKey();
+  const records=JSON.parse(localStorage.getItem('workMemo')||'[]');
+  const today=records.find(r=>r.date===key);
+  if(!today)return;
+  for(const[cat,val]of Object.entries(today.data)){
+    state[cat].necessity=val.necessity;state[cat].urgent=val.urgent;
+    if(val.necessity){const btn=document.querySelector('[data-cat="'+cat+'"][data-val="'+val.necessity+'"]');if(btn)btn.classList.add('selected');}
+    if(val.urgent)document.getElementById('urg-'+cat)?.classList.add('checked');
+    updateCard(cat);
+  }
+}
+
+loadTodayData();
+renderHistory();
+
+// Service Worker 登録（PWA・オフライン対応）
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(console.error);
+}
+
+</script>
+</body>
+</html>
